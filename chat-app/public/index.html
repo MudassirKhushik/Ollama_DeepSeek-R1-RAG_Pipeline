@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek local chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside>
+        <h1>DeepSeek <br>local chat</h1>
+        <dl>
+            <dt>Model</dt><dd id="model">Checking</dd>
+            <dt>Status</dt><dd id="status" data-state="checking">Checking Ollama</dd>
+            <dt>Context</dt><dd id="context">Empty</dd>
+        </dl>
+        <button id="reset" type="button">New chat</button>
+        <p>Prompts and replies stay on this machine.</p>
+    </aside>
+
+    <main>
+        <section id="messages" aria-live="polite"></section>
+        <form id="form">
+            <label for="input" class="sr">Message</label>
+            <textarea id="input" rows="1" placeholder="Ask the model something"></textarea>
+            <button id="send" type="submit">Send</button>
+        </form>
+    </main>
+    <script type="module" src="chat.js"></script>
+</body>
+</html>
