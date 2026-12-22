@@ -1,12 +1,9 @@
 import { splitThinking, toHtml } from './format.js';
+import { note, privacy, stream, watchStatus } from './backend.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('messages'), input = $('input'), send = $('send');
 const EXAMPLES = ['How does the backend proxy talk to Ollama?', 'Explain recursion with a small example', 'What is 4-bit quantization?'];
-const STATUS = {
-    ready: 'Ready', demo: 'Demo mode, scripted replies',
-    'model-missing': 'Model not pulled yet', offline: 'Ollama is not running',
-};
 
 let history = [];      // The full conversation, sent on every turn so the model keeps context
 let controller = null; // Set while a reply is streaming
@@ -24,7 +21,8 @@ function bubble(className) {
 }
 
 function showEmpty() {
-    panel.innerHTML = '<div class="empty"><div><h2>Start a conversation</h2><p>Follow-up questions keep the earlier context.</p></div></div>';
+    panel.innerHTML = '<div class="empty"><div><h2>Start a conversation</h2><p></p></div></div>';
+    panel.querySelector('p').textContent = note;
     for (const text of EXAMPLES) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -59,27 +57,11 @@ async function ask(text) {
     renderReply(reply, '', '', false);
 
     try {
-        const res = await fetch('/api/chat', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: history }), signal: mine.signal,
+        await stream(history, mine.signal, (text, reasoning) => {
+            content += text;
+            thinking += reasoning;
+            if (controller === mine) renderReply(reply, content, thinking, false);
         });
-        if (!res.ok) throw new Error((await res.json()).error);
-        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-        let buffer = '';
-        for (;;) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += value;
-            const lines = buffer.split('\n');
-            buffer = lines.pop();
-            for (const line of lines.filter(Boolean)) {
-                const chunk = JSON.parse(line);
-                if (chunk.error) throw new Error(chunk.error);
-                content += chunk.message?.content ?? '';
-                thinking += chunk.message?.thinking ?? ''; // Newer Ollama versions send reasoning separately
-            }
-            renderReply(reply, content, thinking, false);
-        }
     } catch (error) {
         if (error.name !== 'AbortError') {
             reply.className = 'msg error';
@@ -117,12 +99,10 @@ $('reset').addEventListener('click', () => {
     send.textContent = 'Send'; updateContext(); showEmpty(); input.focus();
 });
 
-async function checkHealth() {
-    try {
-        const { status, model } = await (await fetch('/api/health')).json();
-        $('model').textContent = model;
-        $('status').textContent = STATUS[status];
-        $('status').dataset.state = status;
-    } catch { $('status').textContent = 'Server not reachable'; $('status').dataset.state = 'offline'; }
-}
-showEmpty(); checkHealth(); setInterval(checkHealth, 15000);
+$('privacy').textContent = privacy;
+watchStatus(({ state, text, model }) => {
+    if (model) $('model').textContent = model;
+    $('status').textContent = text;
+    $('status').dataset.state = state;
+});
+showEmpty();

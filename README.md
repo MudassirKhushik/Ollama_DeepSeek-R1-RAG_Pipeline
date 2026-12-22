@@ -1,6 +1,13 @@
 # DeepSeek-R1: local chat, fine-tuning and RAG
 
 [![CI](https://github.com/MudassirKhushik/Ollama_DeepSeek-R1-RAG_Pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/MudassirKhushik/Ollama_DeepSeek-R1-RAG_Pipeline/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-QLoRA-EE4C2C?logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Unsloth-FFD21E?logo=huggingface&logoColor=black)
+
+**[Open the live demo](https://mudassirkhushik.github.io/Ollama_DeepSeek-R1-RAG_Pipeline/)** &nbsp;|&nbsp; [Run it locally](#run-the-chat-app) &nbsp;|&nbsp; [Notebooks](#notebooks) &nbsp;|&nbsp; [Problems solved](#problems-solved-along-the-way)
 
 An internship project with two parts:
 
@@ -17,6 +24,24 @@ flowchart LR
     E -->|full message history| O[Ollama<br>deepseek-r1:1.5b]
     O -->|token stream| E -->|token stream| B
 ```
+
+## Live demo
+
+**https://mudassirkhushik.github.io/Ollama_DeepSeek-R1-RAG_Pipeline/**
+
+The demo has no server. The same 1.5B model runs inside your browser through WebGPU, so hosting is free and prompts never leave your device.
+
+- Use Chrome or Edge on a laptop or desktop with a recent graphics chip.
+- The first message downloads the model, about 1.3 GB. Your browser then keeps it for later visits.
+
+```mermaid
+flowchart LR
+    U[Same chat interface] --> W[Web Worker<br>Transformers.js]
+    W --> G[WebGPU<br>DeepSeek-R1 1.5B, 4-bit]
+    H[Hugging Face Hub] -->|model files, first visit only| W
+```
+
+The interface talks to a small `backend.js`. The local app uses one that calls the Express proxy, and the live demo swaps in one that runs the model in the page.
 
 ## Run the chat app
 
@@ -88,6 +113,7 @@ Each one runs on a free Colab T4 with **Runtime > Run all**.
 
 ```
 chat-app/            Express proxy, interface, tests, Dockerfile
+live-demo/           In-browser version of the backend, published to GitHub Pages
 notebooks/           Fine-tuning, RAG and speech notebooks
 docs/screenshots/    Interface screenshots
 docker-compose.yml   Ollama, model download and chat app
