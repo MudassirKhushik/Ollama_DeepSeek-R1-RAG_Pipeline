@@ -1,0 +1,10 @@
+{
+  "name": "ollama-js-interface",
+  "version": "1.0.0",
+  "description": "Local LLM JavaScript Web Interface",
+  "main": "server.js",
+  "type": "module",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
