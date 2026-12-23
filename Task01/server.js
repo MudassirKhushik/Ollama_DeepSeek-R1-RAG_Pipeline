@@ -1,7 +1,9 @@
 import express from 'express';
+import path from 'node:path';
 import { Readable } from 'node:stream';
-import { demoReply } from './demo-replies.js';
+import { fileURLToPath } from 'node:url';
 
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROLES = new Set(['system', 'user', 'assistant']);
 const MAX_MESSAGES = 60;
 const MAX_CHARS = 16000;
@@ -17,16 +19,15 @@ export function validateMessages(messages) {
     return null;
 }
 
-export function createApp({ ollamaUrl, model, publicDir, demo = false }) {
+export function createApp({ ollamaUrl, model }) {
     const app = express();
     app.disable('x-powered-by');
     app.use(express.json({ limit: '1mb' }));
-    // Only the public folder is served, so server code is never exposed.
-    app.use(express.static(publicDir));
+    // Only the page itself is served, so server code is never exposed.
+    app.get('/', (_req, res) => res.sendFile(path.join(HERE, 'index.html')));
 
     // Is Ollama running, and has the model been pulled?
     app.get('/api/health', async (_req, res) => {
-        if (demo) return res.json({ status: 'demo', model });
         try {
             const r = await fetch(`${ollamaUrl}/api/tags`, { signal: AbortSignal.timeout(3000) });
             const { models = [] } = await r.json();
@@ -40,8 +41,6 @@ export function createApp({ ollamaUrl, model, publicDir, demo = false }) {
     app.post('/api/chat', async (req, res) => {
         const problem = validateMessages(req.body?.messages);
         if (problem) return res.status(400).json({ error: problem });
-
-        if (demo) return demoReply(req.body.messages, res);
 
         // If the user presses Stop or closes the tab, stop generating too.
         const abort = new AbortController();
@@ -76,4 +75,12 @@ export function createApp({ ollamaUrl, model, publicDir, demo = false }) {
     // Malformed JSON bodies
     app.use((err, _req, res, _next) => res.status(err.status || 500).json({ error: 'Invalid request' }));
     return app;
+}
+
+// Start only when run directly, so the tests can import createApp
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    const ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
+    const model = process.env.OLLAMA_MODEL || 'deepseek-r1:1.5b';
+    const port = Number(process.env.PORT) || 8501;
+    createApp({ ollamaUrl, model }).listen(port, () => console.log(`http://localhost:${port} using ${model} at ${ollamaUrl}`));
 }

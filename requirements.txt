@@ -6,13 +6,13 @@ trl==0.24.0
 datasets==4.3.0
 matplotlib
 
-# 02_rag_pipeline
+# Task03
 chromadb
 sentence-transformers
 langchain-chroma
 langchain-huggingface
 langchain-text-splitters
 
-# 03_speech_to_reasoning (also needs ffmpeg)
+# Task04 (also needs ffmpeg)
 openai-whisper
 gTTS

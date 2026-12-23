@@ -1,14 +1,15 @@
 {
-  "name": "deepseek-local-chat",
+  "name": "deepseek-ai-assistant",
   "version": "1.1.0",
-  "description": "Local chat interface for DeepSeek-R1 running on Ollama",
+  "description": "Web interface for DeepSeek-R1 on Ollama",
   "main": "server.js",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
-    "demo": "node scripts/demo.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

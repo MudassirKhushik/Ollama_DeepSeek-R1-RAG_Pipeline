@@ -18,8 +18,8 @@ services:
       ollama:
         condition: service_healthy
 
-  chat:
-    build: ./chat-app
+  assistant:
+    build: ./Task01
     ports:
       - "127.0.0.1:8501:8501"
     environment:

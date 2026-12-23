@@ -5,11 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
-  chat-app:
+  test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: chat-app
+        working-directory: Task01
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,4 +17,4 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm test
-      - run: docker build -t deepseek-local-chat .
+      - run: docker build -t deepseek-ai-assistant .
